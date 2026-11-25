@@ -24,7 +24,7 @@ super_st super =
     .cntr = 
     {
       [SUPER_CNTR_LOOP]     = {.value = 0, .limit = 100},
-      [SUPER_CNTR_R69]      = {.value = 0, .limit = 100},
+      [SUPER_CNTR_R69]      = {.value = 0, .limit = 3000},
       [SUPER_CNTR_IO]       = {.value = 0, .limit = 100},
       [SUPER_CNTR_HARAKIRI] = {.value = 0, .limit = SUPER_HARAKIRI_TIMEOUT_100MSEC},
     }

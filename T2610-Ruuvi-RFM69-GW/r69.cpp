@@ -53,7 +53,7 @@ void r69_initialize(void)
     rfm69_modem.radiate(__APP__);
 
     atask_add_new(&modem_th);
-    //r69.tx_task_indx =  atask_add_new(&tx_th);
+    r69.tx_task_indx =  atask_add_new(&tx_th);
     r69.rx_task_indx =  atask_add_new(&rx_th);
     
     // rfm69_modem.radiate(__APP__);
@@ -107,7 +107,6 @@ void r69_tx_task(void)
             }
             break;
     }
-    super_clear_cntr(SUPER_CNTR_R69);
 
 }
 
@@ -122,6 +121,7 @@ void r69_rx_task(void)
         case 10:
             if(rfm69_modem.msg_is_avail())
             {
+                super_clear_cntr(SUPER_CNTR_R69);
                 rfm69_modem.get_msg(r69.rxbuff, R69_MSG_SIZE, true);
                 uart_tft_send(r69.rxbuff);
                 // nbr_fields = msg_split(r69.rxbuff,';');
