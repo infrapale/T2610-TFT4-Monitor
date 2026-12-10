@@ -387,11 +387,12 @@ size_t lte_set_sms_string(char *sms_str, msg_st *msg)
 } 
 
 
-
+/// HESSU
 void msg_send_repo1(void)
 {
     char    buff[SMS_LEN];
     uint8_t arr_indx[4]; 
+    #if defined(SENSOR_VILLA_ASTRID)
     arr_indx[0] = sensor[SENSOR_KHH].value_indx[VALUE_TEMPERATURE];
     arr_indx[1] = sensor[SENSOR_KHH].value_indx[VALUE_HUMIDITY];
 
@@ -402,8 +403,9 @@ void msg_send_repo1(void)
         value_array[arr_indx[0]].average,
         value_array[arr_indx[0]].daily_cntr,
         value_array[arr_indx[1]].last
-    );
+    );    
     Serial.println(buff);
+    #endif
     // lte_send_msg(lte_get_sender_nbr(), buff);
 }
 
@@ -507,7 +509,9 @@ void lte_process_sms_cmd(msg_st *msg)
                 msg_send_repo1();
                 break;
             case SMS_CMD_SENSOR_REPO2:
+                #if defined(SENSOR_VILLA_ASTRID)
                 msg_send_ruuvi_repo(SENSOR_PARVEKE);
+                #endif
                 //Serial.println(buff);
                 break;
             case SMS_CMD_ALL_TEMPERATURE:

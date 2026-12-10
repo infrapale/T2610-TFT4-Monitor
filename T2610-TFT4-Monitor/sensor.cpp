@@ -322,6 +322,7 @@ void sensor_process_msg(uint8_t  nbr_fields)
             sindx = sensor_find_label(rfm.rx.field[1]);
             switch(sindx)
             {
+                #if defined(SENSOR_VILLA_ASTRID)
                 case SENSOR_UNDEFINED:
                     break;
                 case SENSOR_PIHA1:
@@ -337,6 +338,10 @@ void sensor_process_msg(uint8_t  nbr_fields)
                 case SENSOR_RUUVI_PARVEKE:
                 case SENSOR_SCD30:
                 case SENSOR_PING:               
+                #elif defined(SENSOR_PORTIMO_POLKU)
+                case SENSOR_RUUVI_PORTIMO_1:
+                case SENSOR_RUUVI_PORTIMO_2:
+                #endif
                     sensor_save_values(sindx);
                     break;
             }
@@ -370,7 +375,7 @@ void sensor_task(void)
         case 10:
             sensor_indx++;
             if (sensor_indx >= SENSOR_NBR_OF){
-                sensor_indx = SENSOR_PIHA1;
+                sensor_indx = 1;   /// HESSU
                 value_indx = VALUE_TEMPERATURE;
             } 
             sensor_th.state = 15;
