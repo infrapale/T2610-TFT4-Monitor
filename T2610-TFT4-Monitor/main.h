@@ -16,9 +16,15 @@
 
 
 // WiFi Access Point
+#if defined(SENSOR_VILLA_ASTRID)
+#define VILLA_ASTRID
+#elif defined(SENSOR_ARBORETUM)
 #define PIRPANA
-// #define LILLA_ASTRID
-// #define VILLA_ASTRID
+#elif defined(SENSOR_LILLA_ASTRID)
+#define LILLA_ASTRID
+#elif defined(SENSOR_PORTIMO_POLKU)
+#define PORTIMO
+#endif
 
 
 #define BOARD_PICO_TFT_4KEYS        0

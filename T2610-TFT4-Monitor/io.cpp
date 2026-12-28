@@ -61,6 +61,7 @@ void io_initialize(void)
     io_ctrl.pattern_bit = 0;
     for (uint8_t lindx = 0; lindx < LED_INDX_NBR_OF; lindx++ ) {
        pinMode(led[lindx].pin, OUTPUT);
+       digitalWrite(led[lindx].pin, LOW);
     }   
     io_ctrl.pattern_bit = 0;
 }

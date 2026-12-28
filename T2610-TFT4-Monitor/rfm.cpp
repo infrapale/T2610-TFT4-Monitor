@@ -52,6 +52,7 @@ void rfm_rx_task(void)
     }
     if(rfm.rx.avail)
     {
+        io_led_flash(LED_INDX_YELLOW, BLINK_NORMAL, 20); 
         Serial.println(rfm.rx.buff);
         rfm.rx.field_count = msg_split(&rfm.rx, ';');
         // msg_sub_print(&rfm.rx);
