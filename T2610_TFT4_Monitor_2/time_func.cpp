@@ -5,7 +5,6 @@
 #include <TimeLib.h>
 #include "RTC_NXP.h"
 #include "RTClib.h"
-#include "comm.h"
 #include "msg.h"
 
 

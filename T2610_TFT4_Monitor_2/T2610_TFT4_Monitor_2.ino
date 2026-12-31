@@ -13,6 +13,7 @@
 #include    "box.h"
 #include    "dashboard.h"
 #include    "eeprom.h"
+#include    "cmd.h"
 
 
 #define BUFF_LEN   160
@@ -61,6 +62,8 @@ void setup() {
     // // dingdong_initialize();
     // dingdong_play_all();
     eeprom_initialize();
+
+    cmd_initialize();
 
 
 }

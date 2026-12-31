@@ -9,6 +9,10 @@
 #define  SENSOR_MAX_NBR         32
 #define  MY_SENSOR_MAX_NBR      32
 #define  DATA_POINT_NBR_OF       1000
+#define  SENSOR_TFT_FIELDS       10
+#define  SENS_NBR_PER_REP       10
+#define  SENS_NBR_REP           8
+#define  SENS_REP_NAME_LEN      16
 
 typedef enum
 {
@@ -131,6 +135,19 @@ typedef struct
     char            label[MAX_TOKEN_LEN];
 } my_sensor_st;
 
+typedef struct 
+{
+    char            label[MAX_TOKEN_LEN];
+    char            unit;
+} sensor_unit_st;
+
+typedef struct
+{
+    char            name[SENS_REP_NAME_LEN];
+    uint16_t        interval_min;
+    sensor_unit_st  sens[SENS_NBR_PER_REP];
+} sensor_rep_st;
+
 typedef struct
 {
     char        label[MAX_TOKEN_LEN];
@@ -168,6 +185,20 @@ void sensor_initialize(void);
 void sensor_clear(uint8_t sindx);
 
 void sensor_clear_all(void);
+
+void sensor_tft_clear_all(void);
+
+bool sensor_tft_add_one(char *sensp, char sensu);
+
+void sensor_tft_print_all(void);
+
+void sensor_clear_all_rep(void);
+
+int16_t sensor_add_new_rep(char *name,  uint16_t ival_min);
+
+void sensor_add_rep_param(uint8_t rep_indx, char *sensp, char sensu);
+
+void sensor_print_all_rep(void);
 
 void sensor_print(uint8_t sindx);
 

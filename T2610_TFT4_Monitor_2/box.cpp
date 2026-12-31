@@ -260,10 +260,7 @@ void box_initialize(void)
     
     SPI.beginTransaction(mySPISettings);
     tft.init();
-    Serial.printf("TFT: %d X %d",
-        tft.width(),
-        tft.height()
-    );
+    Serial.printf("TFT: %d X %d", tft.width(),tft.height());
     box_clear();
     tft.fillScreen(TFT_MAROON);
 
@@ -313,7 +310,8 @@ void box_initialize(void)
     box_ctrl.print_area.top     = 12;  // scrolling text bindings
     box_ctrl.print_area.last    = 15;
 
-    box_structure_print();
+    // box_structure_print();
+
     Serial.println("box_initialize completed");
 
 }

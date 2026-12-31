@@ -4,7 +4,6 @@
 #include "Arduino.h"
 #include "RTClib.h"
 #include "main.h"
-#include "comm.h"
 #include "msg.h"
 
 #define TIME_ZONE_OFSET_SEC   (TIME_ZONE_OFFS * 3600)

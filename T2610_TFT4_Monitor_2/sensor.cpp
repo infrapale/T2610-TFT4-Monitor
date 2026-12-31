@@ -69,6 +69,10 @@ sensor_data_point_st sensor_data_point[DATA_POINT_NBR_OF] ={0};
 //     #endif
 // };
 
+sensor_unit_st tft_sens[SENSOR_TFT_FIELDS] = {0};
+
+sensor_rep_st rep_sens[SENS_NBR_REP] = {0};
+
 my_sensor_st my_sensor[SENSOR_NBR_OF] =
 {   //                      L       label          undef,   temp    hum     pres    lux     pir     bat     val1    val2§§  updated
     [SENSOR_UNDEFINED]          = {"Undef"}, 
@@ -153,6 +157,106 @@ void sensor_clear(uint8_t sindx)
         uint8_t arr_indx = geber[sindx].data[val_indx].value = 0.0;
     }
 }
+//-----------------------------------------------------------------------
+
+void sensor_tft_clear_all(void)
+{
+    for (uint8_t i = 0; i < SENSOR_TFT_FIELDS; i++)
+    {
+        tft_sens[i].label[0] = 0x00;
+        tft_sens[i].unit = '#';
+    }
+}
+
+bool sensor_tft_add_one(char *sensp, char sensu)
+{
+    uint8_t i = 0;
+    bool    added = false;
+
+    while((i < SENSOR_TFT_FIELDS) && !added)
+    {
+        if(tft_sens[i].label[0] == 0x00){
+            strncpy(tft_sens[i].label, sensp, MAX_TOKEN_LEN);
+            tft_sens[i].unit = sensu;
+            added = true;
+        }
+        i++;
+    }
+    return added;
+}
+
+void sensor_tft_print_all(void)
+{
+    uint8_t i = 0;
+    while ((i < SENSOR_TFT_FIELDS ) && (tft_sens[i].label[0] != 0x00))
+    {
+        Serial.printf("%.20s %c\n", tft_sens[i].label, tft_sens[i].unit);
+        i++;
+    }
+}
+
+//-----------------------------------------------------------------------
+
+void sensor_clear_all_rep(void)
+{
+    for(uint8_t rindx = 0; rindx < SENS_NBR_REP; rindx++)
+    {
+        memset(rep_sens[rindx].name, 0x00, SENS_REP_NAME_LEN);
+        rep_sens[rindx].interval_min = 0;
+        for(uint8_t sindx = 0; sindx < SENS_NBR_PER_REP; sindx++)
+        {
+            memset(rep_sens[rindx].sens[sindx].label, 0x00,MAX_TOKEN_LEN); 
+        }
+    }
+}
+
+int16_t sensor_add_new_rep(char *name, uint16_t ival_min)
+{
+    uint8_t i = 0;
+    int16_t free = -1;
+
+    while((i < SENS_NBR_REP) && (free == -1))
+    {
+        if (rep_sens[i].name[0] == 0x00){
+            free = i;
+            strncpy(rep_sens[i].name, name, SENS_REP_NAME_LEN);
+            rep_sens[i].interval_min = ival_min;
+        } 
+    }
+    return free;
+}
+
+void sensor_add_rep_param(uint8_t rep_indx, char *sensp, char sensu)
+{
+    for(uint8_t sindx = 0; sindx < SENS_NBR_PER_REP; sindx++)
+    {
+        if(rep_sens[rep_indx].sens[sindx].label[0] == 0x00)
+        {
+            strncpy(rep_sens[rep_indx].sens[sindx].label, sensp, MAX_TOKEN_LEN);
+            rep_sens[rep_indx].sens[sindx].unit = sensu;
+            sindx = SENS_NBR_PER_REP;
+        } 
+    }
+}
+
+void sensor_print_all_rep(void)
+{
+    for(uint8_t rindx = 0; rindx < SENS_NBR_REP; rindx++)
+    {
+        Serial.printf("%s  Interval %d\n",rep_sens[rindx].name, rep_sens[rindx].interval_min);
+        for(uint8_t sindx = 0; sindx < SENS_NBR_PER_REP; sindx++)
+        {
+            if(rep_sens[rindx].sens[sindx].label[0] != 0x00) {
+                Serial.printf("    [%d]-%s %c\n", sindx, rep_sens[rindx].sens[sindx].label, rep_sens[rindx].sens[sindx].unit ); 
+            } 
+            else sindx = SENS_NBR_PER_REP;
+        }
+    }
+}
+
+//-----------------------------------------------------------------------
+
+
 
 void sensor_clear_all(void)
 {
