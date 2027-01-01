@@ -11,7 +11,7 @@
 #define NBR_OF_MY_SENSORS   SENSOR_NBR_OF
 #define BYTES_PER_SENSOR    (16u)
 
-extern my_sensor_st my_sensor[];
+extern geber_st geber[]; 
 
 I2C_eeprom eeprom(EEPROM_ADDR, 4096, &WIRE);
 
@@ -62,7 +62,7 @@ void eeprom_wr_one_sensor(uint8_t sindx)
     {
         eep.addr = EEPROM_ADDR_MY_SENSOR + (BYTES_PER_SENSOR * sindx );
         memset(eep.buff,0x00,BYTES_PER_SENSOR);
-        strncpy((char*)eep.buff, my_sensor[sindx].label,BYTES_PER_SENSOR);
+        strncpy((char*)eep.buff, geber[sindx].label,BYTES_PER_SENSOR);
         eeprom.writeBlock(eep.addr, eep.buff, BYTES_PER_SENSOR);
     }
 }
@@ -83,7 +83,7 @@ void eeprom_rd_one_sensor(uint8_t sindx)
         // Serial.printf("Read addr: %x\n", eep.addr);
         memset(eep.buff,0x00,BYTES_PER_SENSOR);
         eeprom.readBlock(eep.addr, eep.buff, BYTES_PER_SENSOR);
-        strncpy(my_sensor[sindx].label, (char*)eep.buff,BYTES_PER_SENSOR);
+        strncpy(geber[sindx].label, (char*)eep.buff,BYTES_PER_SENSOR);
     }
 }
 
@@ -99,7 +99,7 @@ void eeprom_print_all(void)
 {
     for(uint8_t sindx = 0; sindx < NBR_OF_MY_SENSORS; sindx++)
     {
-        Serial.println(my_sensor[sindx].label);
+        Serial.println(geber[sindx].label);
     }
 }
 

@@ -120,32 +120,94 @@ void dashboard_big_time(void)
 
 }
 
+// void sensor_tft_clear_all(void);
+// bool sensor_tft_add_one(char *sensp, char sensu);
+// void sensor_tft_print_all(void);
+// bool sensor_first_tft(void);
+// bool sensor_next_tft(void);
+// sens_tft_et sensor_get_tft_value(float *fval);
+// value_type_et sensor_get_tft_value_type_indx(void);
 
-void dashboard_show_sensor_value(value_et value_type)
+
+void dashboard_show_sensor_value(value_type_et value_type)
 {
+    // TODO ignore value type
     char buff[40];
+    char label[MAX_TOKEN_LEN];
     uint8_t row= 0;
     uint8_t col= 0;
-    for(uint8_t i = 1; i < SENSOR_NBR_OF; i++)
+    uint8_t indx = 0;
+    uint8_t bindx;
+    bool    do_continue = true;
+    float   fval = 99.9;
+    sens_tft_et sens_status;
+
+    do_continue = sensor_first_tft();
+    while((indx < 10) && do_continue)
     {
-        if(sensor_get_updated(i)){
-            uint8_t bindx = box_get_indx(BOX_GROUP_MID_5X2, row, col);
-            float val = sensor_get_value(i, value_type);
-            snprintf(buff, sizeof(buff), "%s: %.1f", sensor_get_label(i), val);
-            //snprintf(buff, sizeof(buff), "i: %d, row: %d col: %d", i, row, col);
-            box_paint(bindx, BOX_SCHEME_SENSOR);
-            box_print_text(bindx, buff);
-            if(col == 1){
-                col = 0; 
-                if(row < box_get_nbr_of_rows(BOX_GROUP_MID_5X2)) row++;
-            }
-            else col = 1;
+        sens_status = sensor_get_tft_value(&fval, label);
+        switch(sens_status)
+        {
+            case SENS_TFT_INDX_ERR:
+                // Serial.println("TFT sensor index error");
+                break;
+            case SENS_TFT_NOT_DEF:
+                // Serial.println("TFT sensor not defined");
+                break;
+            case SENS_TFT_NO_SENSOR:
+                // Serial.println("TFT sensor missing");
+                break;
+            case SENS_TFT_NO_VALUE:
+                // Serial.println("TFT sensor value missing");
+                break;
+            case SENS_TFT_AVAIL:
+                // Serial.println("TFT sensor is available");
+                bindx = box_get_indx(BOX_GROUP_MID_5X2, row, col);
+                // float val = sensor_get_value(i, value_type);
+                snprintf(buff, sizeof(buff), "%s: %.1f", label, fval);
+                //snprintf(buff, sizeof(buff), "i: %d, row: %d col: %d", i, row, col);
+                box_paint(bindx, BOX_SCHEME_SENSOR);
+                box_print_text(bindx, buff);
+                if(col == 1){
+                    col = 0; 
+                    if(row < box_get_nbr_of_rows(BOX_GROUP_MID_5X2)) row++;
+                }
+                else col = 1;
+                break;
+            case SENS_TFT_UNDEF:
+                // Serial.println("TFT sensor is undefined");
+                break;
+            default:
+                Serial.println("TFT sensor is undefined");
+                break;
+             
         }
+        indx++;
+        do_continue = sensor_next_tft();
     }
 
-    uint8_t info_indx = box_get_indx(BOX_GROUP_TOP_INFO, 1, 0);
-    box_paint(info_indx, BOX_SCHEME_INFO);
-    box_print_text(info_indx, sensor_get_value_label(value_type));
+
+
+    // for(uint8_t i = 1; i < SENSOR_NBR_OF; i++)
+    // {
+    //     if(sensor_get_updated(i)){
+    //         uint8_t bindx = box_get_indx(BOX_GROUP_MID_5X2, row, col);
+    //         float val = sensor_get_value(i, value_type);
+    //         snprintf(buff, sizeof(buff), "%s: %.1f", sensor_get_label(i), val);
+    //         //snprintf(buff, sizeof(buff), "i: %d, row: %d col: %d", i, row, col);
+    //         box_paint(bindx, BOX_SCHEME_SENSOR);
+    //         box_print_text(bindx, buff);
+    //         if(col == 1){
+    //             col = 0; 
+    //             if(row < box_get_nbr_of_rows(BOX_GROUP_MID_5X2)) row++;
+    //         }
+    //         else col = 1;
+    //     }
+    // }
+
+    // uint8_t info_indx = box_get_indx(BOX_GROUP_TOP_INFO, 1, 0);
+    // box_paint(info_indx, BOX_SCHEME_INFO);
+    // box_print_text(info_indx, sensor_get_value_label(value_type));
 
 }
 void dashboard_next_sensor(void)

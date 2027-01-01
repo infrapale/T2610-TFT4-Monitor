@@ -41,7 +41,7 @@ extern rfm_st rfm;
 
 sensor_value_st value_array[MATRIX_WIDTH] = {0};
 
-matrix_ctrl_st matrix_ctrl = {0};
+sens_ctrl_st sens_ctrl = {0};
 
 sensor_data_point_st sensor_data_point[DATA_POINT_NBR_OF] ={0};
 
@@ -73,7 +73,7 @@ sensor_unit_st tft_sens[SENSOR_TFT_FIELDS] = {0};
 
 sensor_rep_st rep_sens[SENS_NBR_REP] = {0};
 
-my_sensor_st my_sensor[SENSOR_NBR_OF] =
+my_sensor_st xxmy_sensor[SENSOR_NBR_OF] =
 {   //                      L       label          undef,   temp    hum     pres    lux     pir     bat     val1    val2§§  updated
     [SENSOR_UNDEFINED]          = {"Undef"}, 
     #if defined(SENSOR_VILLA_ASTRID)
@@ -142,7 +142,23 @@ void sensor_initialize(void)
     atask_add_new(&sensor_th);
 }
 
-char *sensor_get_value_label(value_et value_type)
+value_type_et sensor_get_value_type_indx(char c)
+{
+    uint8_t type_indx = VALUE_UNDEFINED;
+    value_type_et res_indx = VALUE_UNDEFINED;
+    while(type_indx < VALUE_NBR_OF)
+    {
+        if( value_tags[type_indx].tag == c) {
+            res_indx = (value_type_et)type_indx;
+            type_indx = VALUE_NBR_OF;
+        }
+        else type_indx++;
+    }
+    return res_indx;
+}
+
+
+char *sensor_get_value_label(value_type_et value_type)
 {
     return value_label[value_type];
 }
@@ -185,6 +201,11 @@ bool sensor_tft_add_one(char *sensp, char sensu)
     return added;
 }
 
+value_type_et sensor_get_tft_value_type_indx(void)
+{
+    return sensor_get_value_type_indx(tft_sens[sens_ctrl.tft_indx].unit);
+}
+
 void sensor_tft_print_all(void)
 {
     uint8_t i = 0;
@@ -194,6 +215,62 @@ void sensor_tft_print_all(void)
         i++;
     }
 }
+
+
+bool sensor_first_tft(void)
+{
+    sens_ctrl.tft_indx = 0;
+    return true;
+}
+
+bool sensor_next_tft(void)
+{
+    bool is_ok = false;
+
+    if(sens_ctrl.tft_indx < SENSOR_TFT_FIELDS - 1)
+    {
+        if(tft_sens[sens_ctrl.tft_indx+1].label[0] != 0x00)
+        {
+            sens_ctrl.tft_indx++;
+            is_ok = true;
+        }
+    }
+    return is_ok;
+}
+
+sens_tft_et sensor_get_tft_value(float *fval, char *label)
+{
+    int16_t sens_indx = 0;
+    value_type_et value_indx;
+
+    sens_tft_et sens_status = SENS_TFT_UNDEF;
+    if(sens_ctrl.tft_indx >= SENSOR_TFT_FIELDS) sens_status = SENS_TFT_INDX_ERR;
+    else if(tft_sens[sens_ctrl.tft_indx].label[0] == 0x00) sens_status = SENS_TFT_NO_SENSOR;
+
+    if(sens_status == SENS_TFT_UNDEF)
+    {
+        sens_indx = sensor_find_label(tft_sens[sens_ctrl.tft_indx].label);
+        value_indx =  sensor_get_value_type_indx(tft_sens[sens_ctrl.tft_indx].unit);
+        // Serial.printf("ctrl tft_indx %d  sens = %d value = %d\n", sens_ctrl.tft_indx, sens_indx, value_indx);
+        if(sens_indx >= 0){
+            if(geber[sens_indx].data[value_indx].epoc > 0) {
+                sens_status = SENS_TFT_AVAIL;
+                *fval = geber[sens_indx].data[value_indx].value;
+                strncpy(label, geber[sens_indx].label, MAX_TOKEN_LEN);
+            }
+
+        } else {
+            sens_status = SENS_TFT_NO_SENSOR;
+        }           
+    }
+    return sens_status;
+}
+
+
+
+// char sensor_get_tft_unit(void);
+ 
+
 
 //-----------------------------------------------------------------------
 
@@ -210,7 +287,7 @@ void sensor_clear_all_rep(void)
     }
 }
 
-int16_t sensor_add_new_rep(char *name, uint16_t ival_min)
+int16_t sensor_add_new_rep(char *name, uint32_t ival_min)
 {
     uint8_t i = 0;
     int16_t free = -1;
@@ -243,13 +320,16 @@ void sensor_print_all_rep(void)
 {
     for(uint8_t rindx = 0; rindx < SENS_NBR_REP; rindx++)
     {
-        Serial.printf("%s  Interval %d\n",rep_sens[rindx].name, rep_sens[rindx].interval_min);
-        for(uint8_t sindx = 0; sindx < SENS_NBR_PER_REP; sindx++)
+        if(rep_sens[rindx].sens[0].label[0] != 0x00)
         {
-            if(rep_sens[rindx].sens[sindx].label[0] != 0x00) {
-                Serial.printf("    [%d]-%s %c\n", sindx, rep_sens[rindx].sens[sindx].label, rep_sens[rindx].sens[sindx].unit ); 
-            } 
-            else sindx = SENS_NBR_PER_REP;
+            Serial.printf("%s  Interval %d\n",rep_sens[rindx].name, rep_sens[rindx].interval_min);
+            for(uint8_t sindx = 0; sindx < SENS_NBR_PER_REP; sindx++)
+            {
+                if(rep_sens[rindx].sens[sindx].label[0] != 0x00) {
+                    Serial.printf("    [%d]-%s %c\n", sindx, rep_sens[rindx].sens[sindx].label, rep_sens[rindx].sens[sindx].unit ); 
+                } 
+                else sindx = SENS_NBR_PER_REP;
+            }
         }
     }
 }
@@ -304,7 +384,7 @@ void sensor_send(uint8_t sindx)
 int16_t sensor_find_label(char *label)
 {
     int16_t pos = -1; 
-    for (uint8_t i = 0; i < matrix_ctrl.next_free; i++)
+    for (uint8_t i = 0; i < sens_ctrl.next_free; i++)
     {
         if (strncmp(label, geber[i].label, MAX_TOKEN_LEN) == 0) {
             pos = i;
@@ -314,10 +394,10 @@ int16_t sensor_find_label(char *label)
 }
 
 
-int16_t sensor_find_my_sensor(uint8_t sindx)
+int16_t xxsensor_find_my_sensor(uint8_t sindx)
 {
     if (sindx < SENSOR_NBR_OF)
-        return sensor_find_label(my_sensor[sindx].label);
+        return 0;// sensor_find_label(my_sensor[sindx].label);
     else 
         return -1;
 }
@@ -327,7 +407,7 @@ int16_t sensor_find_my_sensor(uint8_t sindx)
 int16_t sensor_find_add_label(char *label)
 {
     int16_t pos = -1; 
-    for (uint8_t i = 0; i < matrix_ctrl.next_free; i++)
+    for (uint8_t i = 0; i < sens_ctrl.next_free; i++)
     {
         if (strncmp(label, geber[i].label, MAX_TOKEN_LEN) == 0)
         {
@@ -336,31 +416,21 @@ int16_t sensor_find_add_label(char *label)
     }
     if (pos == -1)
     {
-        if  (matrix_ctrl.next_free < SENSOR_MAX_NBR -1)
+        if  (sens_ctrl.next_free < SENSOR_MAX_NBR -1)
         {
-            pos = matrix_ctrl.next_free;
-            matrix_ctrl.next_free++;
+            pos = sens_ctrl.next_free;
+            sens_ctrl.next_free++;
             strncpy(geber[pos].label, label,MAX_TOKEN_LEN);
         }
     }
-
     return pos;  
-    // for (uint8_t i = 0; i < SENSOR_NBR_OF; i++)
-    // {
-    //     if (strncmp(label, sensor[i].label, MAX_TOKEN_LEN) == 0)
-    //     {
-    //         return i;
-    //     }
-    // }
-    // return 0;   // default index if not found
-
-
 }
 
 void sensor_store_value(uint8_t sindx, uint8_t vindx, float fval)
 {
 
     geber[sindx].data[vindx].value = fval;
+    geber[sindx].data[vindx].epoc = millis();
 
     // uint8_t arr_indx = sensor[sindx].value_indx[vindx];
     // // Serial.printf("sindx: %d vindx: %d arr_indx: %d fval: %f\n", sindx, vindx, arr_indx, fval);
@@ -377,12 +447,12 @@ void sensor_store_value(uint8_t sindx, uint8_t vindx, float fval)
     //     value_array[arr_indx].updated = true;
     //     value_array[arr_indx].average = value_array[arr_indx].daily_sum / value_array[arr_indx].daily_cntr;
 
-    //     sensor_data_point[matrix_ctrl.cursor].sensor_indx = sindx;
-    //     sensor_data_point[matrix_ctrl.cursor].unit_indx = vindx;
-    //     sensor_data_point[matrix_ctrl.cursor].epoch = matrix_ctrl.cursor;
-    //     sensor_data_point[matrix_ctrl.cursor].value = fval;
-    //     if(matrix_ctrl.cursor < DATA_POINT_NBR_OF -1) matrix_ctrl.cursor++;
-    //     else matrix_ctrl.cursor = 0;
+    //     sensor_data_point[sens_ctrl.cursor].sensor_indx = sindx;
+    //     sensor_data_point[sens_ctrl.cursor].unit_indx = vindx;
+    //     sensor_data_point[sens_ctrl.cursor].epoch = sens_ctrl.cursor;
+    //     sensor_data_point[sens_ctrl.cursor].value = fval;
+    //     if(sens_ctrl.cursor < DATA_POINT_NBR_OF -1) sens_ctrl.cursor++;
+    //     else sens_ctrl.cursor = 0;
 
 
     // }
@@ -392,7 +462,7 @@ void sensor_store_value(uint8_t sindx, uint8_t vindx, float fval)
 float sensor_get_value(uint8_t sindx, uint8_t vindx)
 {
     float fl = 0.0;
-    if(sindx < matrix_ctrl.next_free){
+    if(sindx < sens_ctrl.next_free){
         fl = geber[sindx].data[vindx].value;
     }
     return fl;
@@ -466,7 +536,7 @@ void sensor_process_msg(uint8_t  nbr_fields)
     uint8_t sindx = SENSOR_UNDEFINED;
 
     // Serial.printf("Split nbr %d\n",nbr_fields);
-    msg_sub_print(&rfm.rx);
+    // msg_sub_print(&rfm.rx);
 
     switch(rfm.rx.field[0][0])
     {

@@ -8,8 +8,7 @@
             <add tft;Outdoor1;T;Water;T;Indoor1;T;Indoor2;H;CO2;C> (add sensor and priority value for TFT display)
 
         SMS Reports and Commands
-            <clear rep;#>        (clear all SMS settings)
-            <clear rep;Rep1>
+            <clear rep>        (clear all SMS settings)
             <add rep;Rep1;24;Outdoor1;T;Water;T;Indoor1;T;Indoor2;H;CO2;C>  (add sensor for SMS Reports)
             <show rep;Rep1>
             <add msg;home;$;...$...>

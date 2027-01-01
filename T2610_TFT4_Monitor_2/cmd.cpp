@@ -165,12 +165,19 @@ void cmd_add_tft(void)
 void cmd_add_rep()
 {
     uint8_t pos = 1;
-    uint16_t rep_indx = sensor_add_new_rep(cmd.rx.field[pos], cmd.rx.field[pos+1][0]);
-    pos += 2;
-    while( pos < cmd.rx.field_cnt - 1)
+    uint8_t err_cntr;
+    uint32_t ival = msg_robust_atoi(cmd.rx.field[pos+1], &err_cntr, 0, 60000 );
+    if(err_cntr == 0)
     {
-        sensor_add_rep_param(rep_indx, cmd.rx.field[pos], cmd.rx.field[pos+1][0]);
+        uint16_t rep_indx = sensor_add_new_rep(cmd.rx.field[pos], ival);
         pos += 2;
+        while( pos < cmd.rx.field_cnt - 1)
+        {
+            sensor_add_rep_param(rep_indx, cmd.rx.field[pos], cmd.rx.field[pos+1][0]);
+            pos += 2;
+        }
+    } else {
+        Serial.println("Incorrect Interval");
     }
 
 }
@@ -236,13 +243,13 @@ void cmd_test(void)
     cmd_process();
     cmd_rx_clear();
     
-    strncpy(cmd.rx.buff, "<add tft;Outdoor1;T;Water;T;Indoor1;T;Indoor2;H;CO2;C>",CMD_RX_BUFF_LEN);
+    strncpy(cmd.rx.buff, "<add tft;Tupa-r;T;MH1-r;T;KHH-r;T;Jaakaappi;T;CO2;C>",CMD_RX_BUFF_LEN);
     cmd_rx_split(); 
     cmd_rx_print();
     cmd_process();
     cmd_rx_clear();
 
-    strncpy(cmd.rx.buff, "<add tft;Outdoor1;H>",CMD_RX_BUFF_LEN);
+    strncpy(cmd.rx.buff, "<add tft;Ulko-r;T;Piha1;T;>",CMD_RX_BUFF_LEN);
     cmd_rx_split(); 
     cmd_rx_print();
     cmd_process();
@@ -260,7 +267,7 @@ void cmd_test(void)
     cmd_process();
     cmd_rx_clear();
      
-    strncpy(cmd.rx.buff, "<add rep;Rep1;24;Outdoor1;T;Water;T;Indoor1;T;Indoor2;H;CO2;C>",CMD_RX_BUFF_LEN );
+    strncpy(cmd.rx.buff, "<add rep;Rep1;1440;Outdoor1;T;Water;T;Indoor1;T;Indoor2;H;CO2;C>",CMD_RX_BUFF_LEN );
     cmd_rx_print();
     cmd_rx_split();
     cmd_rx_print();

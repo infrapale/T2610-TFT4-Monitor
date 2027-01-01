@@ -40,7 +40,20 @@ typedef enum
     VALUE_CO2,
     VALUE_2,
     VALUE_NBR_OF
-}  value_et;
+}  value_type_et;
+
+
+typedef enum
+{
+    SENS_TFT_UNDEF  = 0,
+    SENS_TFT_INDX_ERR,
+    SENS_TFT_NOT_DEF,
+    SENS_TFT_NO_SENSOR,
+    SENS_TFT_NO_VALUE,
+    SENS_TFT_AVAIL,
+    SENS_TFT_NBR_OF
+} sens_tft_et;
+
 
 // typedef enum
 // {
@@ -97,7 +110,7 @@ typedef struct
 {
     char            label[MAX_TOKEN_LEN];
     datei_st        data[ VALUE_NBR_OF];
-    uint8_t         value_indx[VALUE_NBR_OF];
+    uint8_t         xxvalue_indx[VALUE_NBR_OF];
     bool            updated;
     uint32_t        last_epoc;
 } geber_st;
@@ -118,7 +131,8 @@ typedef struct
 {
     uint16_t next_free;
     uint16_t cursor;
-} matrix_ctrl_st;
+    uint8_t  tft_indx;
+} sens_ctrl_st;
 
 typedef struct
 {
@@ -144,7 +158,7 @@ typedef struct
 typedef struct
 {
     char            name[SENS_REP_NAME_LEN];
-    uint16_t        interval_min;
+    uint32_t        interval_min;
     sensor_unit_st  sens[SENS_NBR_PER_REP];
 } sensor_rep_st;
 
@@ -192,9 +206,18 @@ bool sensor_tft_add_one(char *sensp, char sensu);
 
 void sensor_tft_print_all(void);
 
+bool sensor_first_tft(void);
+
+bool sensor_next_tft(void);
+
+sens_tft_et sensor_get_tft_value(float *fval, char *label);
+
+value_type_et sensor_get_tft_value_type_indx(void);
+
+
 void sensor_clear_all_rep(void);
 
-int16_t sensor_add_new_rep(char *name,  uint16_t ival_min);
+int16_t sensor_add_new_rep(char *name,  uint32_t ival_min);
 
 void sensor_add_rep_param(uint8_t rep_indx, char *sensp, char sensu);
 
@@ -212,7 +235,7 @@ float sensor_get_value(uint8_t sindx, uint8_t vindx);
 
 char *sensor_get_label(uint8_t sindx);
 
-char *sensor_get_value_label(value_et value_type);
+char *sensor_get_value_label(value_type_et value_type);
 
 bool sensor_get_updated(uint8_t sindx);
 
